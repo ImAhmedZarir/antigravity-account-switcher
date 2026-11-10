@@ -1,0 +1,5 @@
+# Runtime: Zero external dependencies required!
+# The application runs entirely on Python 3.8+ standard library.
+
+# Build & Development Only:
+pyinstaller>=6.0.0

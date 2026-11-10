@@ -1,0 +1,37 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local User Account Data & Sensitive Tokens (NEVER COMMIT)
+accounts.json
+*.token
+*jetski*
+desktop_profile/
+*.log
+
+# PyInstaller temporary build artifacts
+build/
+*.spec
+
+# Virtual environments
+venv/
+.env/
+env/
+ENV/
+
+# Editor / IDE directories
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

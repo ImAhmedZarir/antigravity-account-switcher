@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Antigravity Account Switcher</title>
+  <meta name="description" content="Open-source Google Account Switcher and automated quota rotator for Google Antigravity Desktop App (Antigravity.exe / Antigravity 2.0). Bypasses HTTP 429 rate limits with zero-downtime Win32 restarts, OLED Solid Glass UI, and standalone Windows executable.">
+  <meta name="keywords" content="Antigravity, Google Antigravity, Antigravity account switcher, Google account switcher, Antigravity rate limit bypass, Antigravity HTTP 429, Antigravity desktop app, Antigravity 2.0, jetski standalone, Google Gemini account manager, AI model quota rotator">
+  <meta name="author" content="Ahmed Ishtiaque Zarir">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Antigravity Account Switcher - Google Desktop App Manager">
+  <meta property="og:description" content="Switch Google accounts and auto-rotate tokens to bypass hourly rate limits in Google Antigravity Desktop App. Built with Pitch Black OLED Solid Glass design.">
+  <meta property="og:url" content="https://github.com/ImAhmedZarir/antigravity-account-switcher">
+  <meta property="og:image" content="https://raw.githubusercontent.com/ImAhmedZarir/antigravity-account-switcher/main/static/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Antigravity Account Switcher - Desktop Suite">
+  <meta name="twitter:description" content="Switch Google accounts and auto-rotate tokens to bypass hourly rate limits in Google Antigravity Desktop App.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/ImAhmedZarir/antigravity-account-switcher/main/static/icon-512.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+   Antigravity Account Switcher - Pitch Black OLED & Solid Glass Theme
+   Engineered for Standalone Desktop & Web environments
+   Zero Emojis - Maximum Contrast - Physical Solid Glass Refinement
+   ========================================================================== */
+
+:root {
+  --bg-pitch-black: #000000;
+  --surface-obsidian: #080808;
+  --surface-panel: rgba(10, 10, 10, 0.82);
+  --surface-card: rgba(16, 16, 16, 0.90);
+  --surface-card-hover: rgba(22, 22, 22, 0.95);
+  --surface-modal: rgba(18, 18, 18, 0.98);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-hairline-bright: rgba(255, 255, 255, 0.16);
+  --border-active: rgba(255, 255, 255, 0.45);
+
+  --specular-top-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  --specular-subtle: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+
+  --text-primary: #FFFFFF;
+  --text-muted: #A1A1AA;
+  --text-dim: #71717A;
+
+  --accent-white: #FFFFFF;
+  --accent-on-white: #000000;
+  --accent-silver: #E4E4E7;
+  --status-active-glow: 0 0 16px rgba(255, 255, 255, 0.14);
+  --status-cooldown: #EAB308;
+  --status-cooldown-bg: rgba(234, 179, 8, 0.12);
+  --status-active-dot: #22C55E;
+
+  --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* Custom Solid Glass OLED Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-pitch-black);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.glass-canvas {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* ==========================================================================
+   Header & Navigation
+   ========================================================================== */
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--specular-top-rim);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #0D0D0D;
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-top-rim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-title-row h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.brand-title-row .brand-title-sub {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sub-badge {
+  font-size: 0.70rem;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Auto-Rotator Switch Button */
+.auto-toggle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(16, 16, 16, 0.95);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-subtle);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.auto-toggle-badge:hover {
+  background: rgba(25, 25, 25, 0.95);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.auto-toggle-badge .status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--text-dim);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.auto-toggle-badge.active .status-dot {
+  background-color: var(--status-active-dot);
+  box-shadow: 0 0 8px var(--status-active-dot);
+}
+
+.auto-toggle-badge .val-state {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Buttons & Micro-Interactions
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* Master Rule 4.A: Pure White Inversion Primary Button */
+.btn-primary {
+  background-color: var(--accent-white);
+  color: var(--accent-on-white);
+  border: 1px solid #FFFFFF;
+}
+
+.btn-primary:hover {
+  background-color: #ECECED;
+}
+
+.btn-primary:active {
+  background-color: #D4D4D8;
+}
+
+.btn-secondary {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-top-rim);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-secondary:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.80rem;
+  border-radius: 6px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-hairline);
+}
+
+.btn-ghost-danger:hover {
+  color: #EF4444;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.w-full {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Hero Active Session Panel
+   ========================================================================== */
+
+.hero-panel {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-top-rim);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+}
+
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.hero-email-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-email {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+  word-break: break-all;
+}
+
+.copy-mini-btn {
+  background: transparent;
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 0.70rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.copy-mini-btn:hover {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pulse-dot-green {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--status-active-dot);
+  display: inline-block;
+  box-shadow: 0 0 6px var(--status-active-dot);
+}
+
+.hero-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.switch-mode-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.switch-mode-picker label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.glass-select {
+  background: #0E0E0E;
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-subtle);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.glass-select:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   Section Header & Accounts Grid
+   ========================================================================== */
+
+.section-container {
+  margin-bottom: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title-wrap h2 {
+  font-size: 1.10rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+
+.count-badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.sync-indicator {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 18px;
+}
+
+/* ==========================================================================
+   Solid Glass Card Component (Master Rule 4.B)
+   ========================================================================== */
+
+.glass-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--specular-top-rim);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-card:hover {
+  border-color: var(--border-hairline-bright);
+  background: var(--surface-card-hover);
+}
+
+.glass-card.is-active-account {
+  border-color: var(--border-active);
+  box-shadow: var(--specular-top-rim), var(--status-active-glow);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline-bright);
+  object-fit: cover;
+  background: #111111;
+  flex-shrink: 0;
+}
+
+.user-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline-bright);
+  background: #18181B;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-meta h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-email {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Status Tags */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tag-mono {
+  font-family: var(--font-mono);
+}
+
+.tag-active {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.tag-ready {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+}
+
+.tag-cooldown {
+  background: var(--status-cooldown-bg);
+  border: 1px solid rgba(234, 179, 8, 0.45);
+  color: var(--status-cooldown);
+}
+
+.card-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  margin: 8px 0 14px;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.cooldown-clock {
+  font-family: var(--font-mono);
+  color: var(--status-cooldown);
+  font-weight: 600;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.active-session-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.80rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Bottom Split Panels (Auto-Rotator & Event Log)
+   ========================================================================== */
+
+.bottom-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.panel-card {
+  padding: 22px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.panel-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.control-group {
+  margin-bottom: 16px;
+}
+
+.control-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.logs-feed {
+  background: #060606;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 12px;
+  height: 220px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.log-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  line-height: 1.4;
+}
+
+.log-time {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.log-action {
+  color: var(--accent-silver);
+  font-weight: 500;
+}
+
+.log-details {
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.log-empty {
+  color: var(--text-dim);
+  text-align: center;
+  padding: 40px 0;
+}
+
+/* ==========================================================================
+   Modals & Dialogs (Solid Glass Popover 4.B.3)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-window {
+  background: var(--surface-modal);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8), var(--specular-top-rim);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.modal-header h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Guide Tabs */
+.guide-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 8px;
+}
+
+.guide-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.guide-tab-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.guide-tab-btn.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border-color: var(--border-hairline-bright);
+  font-weight: 600;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+.guide-steps {
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.guide-steps ol {
+  padding-left: 20px;
+  margin-top: 8px;
+}
+
+.guide-steps li {
+  margin-bottom: 10px;
+}
+
+.code-snippet-box {
+  background: #0A0A0A;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #FFFFFF;
+}
+
+.code-snippet-box code {
+  word-break: break-all;
+  user-select: all;
+}
+
+.input-field {
+  width: 100%;
+  background: #0A0A0A;
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: var(--specular-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  outline: none;
+  transition: all 0.15s ease;
+  margin-top: 6px;
+}
+
+.input-field:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   App Footer & Developer Credits
+   ========================================================================== */
+
+.app-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dev-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.15s ease;
+  padding-bottom: 1px;
+}
+
+.dev-link:hover {
+  color: #FFFFFF;
+  border-bottom-color: #FFFFFF;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2000;
+}
+
+.toast {
+  background: rgba(20, 20, 20, 0.96);
+  border: 1px solid var(--border-hairline-bright);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.7), var(--specular-top-rim);
+  backdrop-filter: blur(12px);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideIn 0.2s ease-out forwards;
+}
+
+.toast-error {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+@keyframes slideIn {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   Responsive Reflow (375px to 1440px+)
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .bottom-split {
+    grid-template-columns: 1fr;
+  }
+  .hero-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .glass-canvas {
+    padding: 16px 12px 36px;
+  }
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .switch-mode-picker {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .glass-select {
+    width: 100%;
+  }
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="glass-canvas">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" title="Antigravity Desktop Engine">
+          <img src="/icon-64.png" alt="Antigravity Logo" width="28" height="28" style="display:block; border-radius:6px;" onerror="this.style.display='none'; document.getElementById('fallbackLogoSvg').style.display='block';">
+          <svg id="fallbackLogoSvg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="3" fill="#FFFFFF"></circle>
+            <ellipse cx="12" cy="12" rx="9" ry="4" stroke="#FFFFFF" stroke-dasharray="2 2" opacity="0.65"></ellipse>
+            <ellipse cx="12" cy="12" rx="4" ry="9" stroke="#FFFFFF" transform="rotate(45 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="4" ry="9" stroke="#FFFFFF" transform="rotate(-45 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Antigravity</h1>
+            <span class="brand-title-sub">Account Switcher</span>
+          </div>
+          <span class="sub-badge">STANDALONE DESKTOP SUITE</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Auto-Rotator Switch Button -->
+        <button id="toggleAutoBtn" class="auto-toggle-badge" title="Toggle Background Rate-Limit Auto-Rotator">
+          <span class="status-dot"></span>
+          <span>Auto-Rotator:</span>
+          <span class="val-state" id="autoStatusVal">STANDBY</span>
+        </button>
+
+        <!-- Token Guide Button -->
+        <button id="openGuideModalBtn" class="btn btn-secondary btn-sm" title="Google OAuth Token Manual">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Token Guide
+        </button>
+
+        <!-- Capture Current Button -->
+        <button id="openCaptureModalBtn" class="btn btn-secondary btn-sm" title="Capture active signed-in Antigravity session">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Capture Active
+        </button>
+
+        <!-- Add Account Button -->
+        <button id="openAddModalBtn" class="btn btn-primary btn-sm" title="Add Google account with OAuth refresh token">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Account
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Active Session Panel -->
+    <section class="hero-panel">
+      <div class="hero-info">
+        <div class="hero-label">CURRENT ACTIVE SESSION</div>
+        <div class="hero-email-row">
+          <div class="hero-email" id="activeAccountEmail">Detecting active session...</div>
+          <button class="copy-mini-btn" onclick="copyActiveEmail()" title="Copy active email address">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy
+          </button>
+        </div>
+        <div class="hero-sub" id="activeAccountSub">Loading Antigravity state...</div>
+      </div>
+
+      <div class="hero-controls">
+        <div class="switch-mode-picker">
+          <label for="switchActionSelect">Switch Action:</label>
+          <select id="switchActionSelect" class="glass-select">
+            <option value="restart" selected>Restart Antigravity Desktop (Recommended)</option>
+            <option value="hot_reload">Hot Reload Language Server (No UI Restart)</option>
+            <option value="token_only">Token Only (Manual Relaunch)</option>
+          </select>
+        </div>
+
+        <button id="forceRotateBtn" class="btn btn-secondary" title="Immediately switch to next available account and restart">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          Auto-Rotate & Restart
+        </button>
+      </div>
+    </section>
+
+    <!-- Configured Accounts Grid -->
+    <section class="section-container">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <h2>Configured Google Accounts</h2>
+          <span class="count-badge" id="accountsCountBadge">0</span>
+        </div>
+        <div class="sync-indicator">Synchronized with Windows Credential Manager & Antigravity OS</div>
+      </div>
+
+      <div class="cards-grid" id="accountsGrid">
+        <!-- Dynamic Account Cards injected here -->
+      </div>
+    </section>
+
+    <!-- Bottom Split: Auto-Switcher Settings & Live Event Log -->
+    <div class="bottom-split">
+      <!-- Auto Rotator Controls Card -->
+      <div class="glass-card panel-card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            Auto-Rotator Engine
+          </div>
+          <span class="tag tag-mono">Background Daemon</span>
+        </div>
+        <p class="panel-desc">
+          When Antigravity hits Google model rate limits (HTTP 429 or quota depletion), the daemon automatically puts the account on a 5-hour cooldown and seamlessly swaps Antigravity to the next available account.
+        </p>
+
+        <div class="control-group">
+          <label for="pollIntervalInput">Log & Quota Check Interval:</label>
+          <select id="pollIntervalInput" class="glass-select w-full">
+            <option value="15" selected>15 seconds (Standard Recommended)</option>
+            <option value="30">30 seconds (Balanced)</option>
+            <option value="60">60 seconds (Conservative)</option>
+          </select>
+        </div>
+
+        <button id="toggleDaemonBtn" class="btn btn-secondary w-full">
+          Start Background Auto-Switcher
+        </button>
+      </div>
+
+      <!-- Live Audit Log Card -->
+      <div class="glass-card panel-card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Live Audit & Event Log
+          </div>
+          <button id="refreshLogsBtn" class="btn-ghost" title="Refresh Log Entries">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          </button>
+        </div>
+        <div class="logs-feed" id="logsFeed">
+          <div class="log-empty">No recent switch events.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Footer with Developer Credits -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>Antigravity Account Switcher</span>
+        <span>•</span>
+        <span>Open Source Edition</span>
+        <span>•</span>
+        <span>v2.0</span>
+      </div>
+      <div class="footer-right">
+        <span>Engineered by</span>
+        <a href="https://ahmedishtiaquezarir.pro.bd/" target="_blank" rel="noopener noreferrer" class="dev-link">
+          Ahmed Ishtiaque Zarir
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Token Guide Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3>Google OAuth Token Guide</h3>
+        <button class="btn-ghost" id="closeGuideModalBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-tabs">
+          <button class="guide-tab-btn active" data-tab="tab-capture">1. Session Capture (Easiest)</button>
+          <button class="guide-tab-btn" data-tab="tab-playground">2. OAuth Playground</button>
+          <button class="guide-tab-btn" data-tab="tab-gcloud">3. Google Cloud CLI</button>
+        </div>
+
+        <!-- Tab 1: Session Capture -->
+        <div class="tab-pane active" id="tab-capture">
+          <div class="guide-steps">
+            <p><strong>Recommended Method: Zero manual token copying required!</strong></p>
+            <ol>
+              <li>Open the <strong>Antigravity Desktop App</strong> and log in to your Google Account.</li>
+              <li>Once signed in, click the <strong>"Capture Active"</strong> button in this switcher.</li>
+              <li>Enter a memorable alias (e.g., <em>Personal</em>, <em>Work</em>, <em>Quota Backup</em>).</li>
+              <li>Click <strong>Save Account Profile</strong>.</li>
+              <li>Antigravity Switcher instantly captures the active token, email, and avatar for 1-click switching anytime!</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Tab 2: OAuth Playground -->
+        <div class="tab-pane" id="tab-playground">
+          <div class="guide-steps">
+            <p>Generate a persistent offline refresh token directly via Google:</p>
+            <ol>
+              <li>Go to <a href="https://developers.google.com/oauthplayground" target="_blank" rel="noopener noreferrer" style="color: #FFFFFF; text-decoration: underline;">Google OAuth 2.0 Playground</a>.</li>
+              <li>Click the <strong>Configuration Gear</strong> in the top-right corner.</li>
+              <li>Check <strong>"Use your own OAuth credentials"</strong>.</li>
+              <li>Paste Antigravity's OAuth Client ID:
+                <div class="code-snippet-box">
+                  <code id="snipClientId">Loading Client ID...</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipClientId')">Copy</button>
+                </div>
+              </li>
+              <li>Paste Antigravity's OAuth Client Secret:
+                <div class="code-snippet-box">
+                  <code id="snipClientSecret">Loading Client Secret...</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipClientSecret')">Copy</button>
+                </div>
+              </li>
+              <li>Under <strong>Step 1 Select & authorize APIs</strong>, scroll down to <em>Input your own scopes</em> and paste:
+                <div class="code-snippet-box">
+                  <code id="snipScopes">https://www.googleapis.com/auth/cloud-platform openid email profile</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipScopes')">Copy</button>
+                </div>
+              </li>
+              <li>Click <strong>Authorize APIs</strong> and complete Google sign-in.</li>
+              <li>Under <strong>Step 2</strong>, click <strong>Exchange authorization code for tokens</strong>.</li>
+              <li>Copy the <code>refresh_token</code> value (starts with <code>1//...</code>) and paste it into the <strong>Add Account</strong> form.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Tab 3: Google Cloud CLI -->
+        <div class="tab-pane" id="tab-gcloud">
+          <div class="guide-steps">
+            <p>For terminal and developer power users using the Google Cloud SDK:</p>
+            <ol>
+              <li>Run the login command with cloud-platform scopes:
+                <div class="code-snippet-box">
+                  <code id="snipGcloud">gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,openid,email,profile</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipGcloud')">Copy</button>
+                </div>
+              </li>
+              <li>After completing sign-in in your browser, open the generated credentials file:
+                <div class="code-snippet-box">
+                  <code id="snipGcloudPath">%APPDATA%\gcloud\application_default_credentials.json</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipGcloudPath')">Copy</button>
+                </div>
+              </li>
+              <li>Copy the <code>refresh_token</code> property and paste it into <strong>Add Account</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="guideDoneBtn">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capture Account Modal -->
+  <div class="modal-backdrop" id="captureModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3>Capture Active Session</h3>
+        <button class="btn-ghost" id="closeCaptureModalBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+          This will read your active Antigravity session and save its OAuth tokens and profile into your switcher pool.
+        </p>
+        <label style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);" for="captureAliasInput">
+          Profile Alias (Optional):
+        </label>
+        <input type="text" id="captureAliasInput" class="input-field" placeholder="e.g. Work, Personal, Quota Tier">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelCaptureBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmCaptureBtn">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Account Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3>Add Account with Refresh Token</h3>
+        <button class="btn-ghost" id="closeAddModalBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);" for="addEmailInput">
+            Google Account Email *
+          </label>
+          <input type="email" id="addEmailInput" class="input-field" placeholder="developer@gmail.com" required>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);" for="addAliasInput">
+            Account Alias (Optional)
+          </label>
+          <input type="text" id="addAliasInput" class="input-field" placeholder="e.g. Work Primary">
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);" for="addRefreshTokenInput">
+            Google OAuth Refresh Token *
+          </label>
+          <textarea id="addRefreshTokenInput" class="input-field" rows="3" placeholder="1//04..." style="resize: vertical; font-family: var(--font-mono); font-size: 0.8rem;" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelAddBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmAddBtn">Add to Pool</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+// Antigravity Account Switcher - Frontend Controller
+// Zero external dependencies, pure vanilla ES6+
+// Zero emojis, strictly verified for production
+
+let currentStatus = null;
+let pollTimer = null;
+
+// DOM Elements
+const activeEmailEl = document.getElementById("activeAccountEmail");
+const activeSubEl = document.getElementById("activeAccountSub");
+const accountsGridEl = document.getElementById("accountsGrid");
+const accountsCountBadge = document.getElementById("accountsCountBadge");
+const toggleAutoBtn = document.getElementById("toggleAutoBtn");
+const autoStatusVal = document.getElementById("autoStatusVal");
+const toggleDaemonBtn = document.getElementById("toggleDaemonBtn");
+const switchActionSelect = document.getElementById("switchActionSelect");
+const forceRotateBtn = document.getElementById("forceRotateBtn");
+const logsFeedEl = document.getElementById("logsFeed");
+const refreshLogsBtn = document.getElementById("refreshLogsBtn");
+
+// Modals
+const captureModal = document.getElementById("captureModal");
+const openCaptureModalBtn = document.getElementById("openCaptureModalBtn");
+const closeCaptureModalBtn = document.getElementById("closeCaptureModalBtn");
+const cancelCaptureBtn = document.getElementById("cancelCaptureBtn");
+const confirmCaptureBtn = document.getElementById("confirmCaptureBtn");
+const captureAliasInput = document.getElementById("captureAliasInput");
+
+const addModal = document.getElementById("addModal");
+const openAddModalBtn = document.getElementById("openAddModalBtn");
+const closeAddModalBtn = document.getElementById("closeAddModalBtn");
+const cancelAddBtn = document.getElementById("cancelAddBtn");
+const confirmAddBtn = document.getElementById("confirmAddBtn");
+const addEmailInput = document.getElementById("addEmailInput");
+const addAliasInput = document.getElementById("addAliasInput");
+const addRefreshTokenInput = document.getElementById("addRefreshTokenInput");
+
+// Guide Modal
+const guideModal = document.getElementById("guideModal");
+const openGuideModalBtn = document.getElementById("openGuideModalBtn");
+const closeGuideModalBtn = document.getElementById("closeGuideModalBtn");
+const guideDoneBtn = document.getElementById("guideDoneBtn");
+
+const toastContainer = document.getElementById("toastContainer");
+
+function showToast(message, isError = false) {
+  if (!toastContainer) return;
+  const toast = document.createElement("div");
+  toast.className = `toast ${isError ? 'toast-error' : ''}`;
+  toast.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${isError ? '#EF4444' : '#22C55E'}" stroke-width="2">
+      ${isError 
+        ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>' 
+        : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'}
+    </svg>
+    <span>${message}</span>
+  `;
+  toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity 0.2s ease";
+    setTimeout(() => toast.remove(), 200);
+  }, 3500);
+}
+
+function formatCooldown(seconds) {
+  if (seconds <= 0) return "0s";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+window.copyText = function(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    showToast("Copied to clipboard");
+  }).catch(() => {
+    showToast("Failed to copy", true);
+  });
+};
+
+window.copyActiveEmail = function() {
+  if (!currentStatus || !currentStatus.active_email) return;
+  navigator.clipboard.writeText(currentStatus.active_email).then(() => {
+    showToast("Active email copied to clipboard");
+  }).catch(() => {
+    showToast("Failed copying email", true);
+  });
+};
+
+async function fetchStatus() {
+  try {
+    const res = await fetch("/api/status");
+    if (!res.ok) throw new Error("Failed fetching status");
+    const json = await res.json();
+    if (json.success && json.data) {
+      currentStatus = json.data;
+      renderApp(currentStatus);
+    }
+  } catch (err) {
+    console.error("Status poll error:", err);
+  }
+}
+
+function renderApp(status) {
+  const activeEmail = status.active_email || "None";
+  if (activeEmailEl) activeEmailEl.textContent = activeEmail;
+
+  const procs = status.processes || {};
+  const agRunning = procs.antigravity && procs.antigravity.length > 0;
+  if (activeSubEl) {
+    activeSubEl.innerHTML = agRunning
+      ? `<span class="pulse-dot-green"></span> Antigravity Desktop running (PID: ${procs.antigravity[0]}) • Synchronized`
+      : `<span style="color: var(--text-dim);">Antigravity Desktop is closed</span>`;
+  }
+
+  // Auto-Rotator Status
+  const isAuto = Boolean(status.rotator_active);
+  if (toggleAutoBtn && autoStatusVal) {
+    if (isAuto) {
+      toggleAutoBtn.classList.add("active");
+      autoStatusVal.textContent = "ACTIVE";
+    } else {
+      toggleAutoBtn.classList.remove("active");
+      autoStatusVal.textContent = "STANDBY";
+    }
+  }
+
+  if (toggleDaemonBtn) {
+    if (isAuto) {
+      toggleDaemonBtn.textContent = "Stop Background Auto-Switcher";
+      toggleDaemonBtn.className = "btn btn-primary w-full";
+    } else {
+      toggleDaemonBtn.textContent = "Start Background Auto-Switcher";
+      toggleDaemonBtn.className = "btn btn-secondary w-full";
+    }
+  }
+
+  // Accounts List
+  const accounts = status.accounts || [];
+  if (accountsCountBadge) accountsCountBadge.textContent = accounts.length;
+
+  if (accountsGridEl) {
+    if (accounts.length === 0) {
+      accountsGridEl.innerHTML = `
+        <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+          <p style="color: var(--text-muted); margin-bottom: 16px;">No saved accounts in pool yet.</p>
+          <button class="btn btn-primary" onclick="openCaptureModal()">Capture Active Account</button>
+        </div>
+      `;
+    } else {
+      accountsGridEl.innerHTML = accounts.map(acc => {
+        const isActive = Boolean(acc.is_active);
+        const isCooldown = acc.status === "cooldown";
+        const initial = (acc.alias || acc.email || "G").charAt(0).toUpperCase();
+
+        let statusBadge = '';
+        if (isActive) {
+          statusBadge = '<span class="tag tag-active">ACTIVE SESSION</span>';
+        } else if (isCooldown) {
+          statusBadge = `<span class="tag tag-cooldown tag-mono">COOLDOWN (${formatCooldown(acc.cooldown_seconds_remaining)})</span>`;
+        } else {
+          statusBadge = '<span class="tag tag-ready tag-mono">STANDBY READY</span>';
+        }
+
+        const avatarHtml = acc.picture
+          ? `<img src="${acc.picture}" alt="${acc.alias || acc.email}" class="user-avatar" onerror="this.outerHTML='<div class=\\'user-avatar-fallback\\'>${initial}</div>'">`
+          : `<div class="user-avatar-fallback">${initial}</div>`;
+
+        return `
+          <div class="glass-card ${isActive ? 'is-active-account' : ''}">
+            <div class="card-top">
+              <div class="user-badge">
+                ${avatarHtml}
+                <div class="user-meta">
+                  <h3 title="${acc.alias || 'Unnamed'}">${acc.alias || 'Unnamed'}</h3>
+                  <div class="user-email" title="${acc.email}">${acc.email}</div>
+                </div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="card-details">
+              <span>Quota hits: <strong>${acc.rate_limit_count || 0}</strong></span>
+              ${isCooldown 
+                ? `<span class="cooldown-clock">Resets in ${formatCooldown(acc.cooldown_seconds_remaining)}</span>` 
+                : `<span>Status: Standby Ready</span>`}
+            </div>
+
+            <div class="card-actions">
+              ${isActive
+                ? `<span class="active-session-label">
+                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                     Active Session
+                   </span>`
+                : `<button class="btn btn-primary btn-sm" onclick="handleSwitch('${acc.email}')">
+                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                     Switch & Restart
+                   </button>`
+              }
+              <div style="display: flex; align-items: center; gap: 6px;">
+                ${isCooldown
+                  ? `<button class="btn-ghost" title="Reset Cooldown Timer" onclick="handleClearCooldown('${acc.email}')">
+                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                     </button>`
+                  : ''}
+                <button class="btn-ghost btn-ghost-danger" title="Remove Profile from Pool" onclick="handleDelete('${acc.email}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  // Activity Logs
+  const history = status.history || [];
+  if (logsFeedEl) {
+    if (history.length === 0) {
+      logsFeedEl.innerHTML = '<div class="log-empty">No switch events recorded yet.</div>';
+    } else {
+      logsFeedEl.innerHTML = history.map(item => {
+        const timeStr = new Date(item.timestamp * 1000).toLocaleTimeString();
+        return `
+          <div class="log-entry">
+            <span class="log-time">[${timeStr}]</span>
+            <span class="log-action">${item.action}:</span>
+            <span class="log-details">${item.details}</span>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+}
+
+// Action Handlers
+window.handleSwitch = async function(email) {
+  const mode = switchActionSelect ? switchActionSelect.value : "restart";
+  showToast(`Switching to ${email} & restarting Antigravity...`);
+  try {
+    const res = await fetch("/api/switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: email, mode })
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast(`Switched to ${email}! Antigravity relaunched.`);
+      await fetchStatus();
+    } else {
+      showToast(json.error || "Failed switching account", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.handleClearCooldown = async function(email) {
+  try {
+    const res = await fetch("/api/cooldown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: email, clear: true })
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast(`Reset cooldown for ${email}`);
+      await fetchStatus();
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.handleDelete = async function(email) {
+  if (!confirm(`Remove account profile '${email}' from switcher pool?`)) return;
+  try {
+    const res = await fetch("/api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: email })
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast(`Removed ${email}`);
+      await fetchStatus();
+    } else {
+      showToast(json.error || "Failed deleting account", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+// Force Rotate Button
+if (forceRotateBtn) {
+  forceRotateBtn.addEventListener("click", async () => {
+    try {
+      showToast("Rotating to next available account...");
+      const res = await fetch("/api/rotate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "User triggered via Desktop UI" })
+      });
+      const json = await res.json();
+      if (json.success) {
+        showToast(`Auto-rotated to ${json.data.email} & restarted Antigravity!`);
+        await fetchStatus();
+      } else {
+        showToast(json.error || "No alternative account available", true);
+      }
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+}
+
+// Auto Rotator Toggle
+async function toggleAutoRotator() {
+  if (!currentStatus) return;
+  const nextState = !currentStatus.rotator_active;
+  const intervalEl = document.getElementById("pollIntervalInput");
+  const interval = intervalEl ? (parseInt(intervalEl.value, 10) || 15) : 15;
+  try {
+    const res = await fetch("/api/auto/toggle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enable: nextState, interval })
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast(json.rotator_active ? "Auto-Rotator Daemon Started" : "Auto-Rotator Daemon Stopped");
+      await fetchStatus();
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+if (toggleAutoBtn) toggleAutoBtn.addEventListener("click", toggleAutoRotator);
+if (toggleDaemonBtn) toggleDaemonBtn.addEventListener("click", toggleAutoRotator);
+
+// Guide Modal Handling
+if (openGuideModalBtn && guideModal) {
+  openGuideModalBtn.addEventListener("click", () => guideModal.classList.add("open"));
+}
+if (closeGuideModalBtn && guideModal) {
+  closeGuideModalBtn.addEventListener("click", () => guideModal.classList.remove("open"));
+}
+if (guideDoneBtn && guideModal) {
+  guideDoneBtn.addEventListener("click", () => guideModal.classList.remove("open"));
+}
+
+// Guide Tabs Switching
+document.querySelectorAll(".guide-tab-btn").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".guide-tab-btn").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(c => c.classList.remove("active"));
+    tab.classList.add("active");
+    const targetId = tab.getAttribute("data-tab");
+    const targetContent = document.getElementById(targetId);
+    if (targetContent) {
+      targetContent.classList.add("active");
+    }
+  });
+});
+
+// Modals Handling
+window.openCaptureModal = () => {
+  if (!captureModal || !captureAliasInput) return;
+  captureAliasInput.value = "";
+  captureModal.classList.add("open");
+  captureAliasInput.focus();
+};
+
+if (openCaptureModalBtn) openCaptureModalBtn.addEventListener("click", openCaptureModal);
+if (closeCaptureModalBtn && captureModal) closeCaptureModalBtn.addEventListener("click", () => captureModal.classList.remove("open"));
+if (cancelCaptureBtn && captureModal) cancelCaptureBtn.addEventListener("click", () => captureModal.classList.remove("open"));
+
+if (confirmCaptureBtn && captureAliasInput) {
+  confirmCaptureBtn.addEventListener("click", async () => {
+    const alias = captureAliasInput.value.trim();
+    try {
+      const res = await fetch("/api/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alias })
+      });
+      const json = await res.json();
+      if (json.success) {
+        showToast(`Captured profile: ${json.data.email} (${json.data.alias})`);
+        captureModal.classList.remove("open");
+        await fetchStatus();
+      } else {
+        showToast(json.error || "Capture failed", true);
+      }
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+}
+
+if (openAddModalBtn && addModal) {
+  openAddModalBtn.addEventListener("click", () => {
+    if (addEmailInput) addEmailInput.value = "";
+    if (addAliasInput) addAliasInput.value = "";
+    if (addRefreshTokenInput) addRefreshTokenInput.value = "";
+    addModal.classList.add("open");
+    if (addEmailInput) addEmailInput.focus();
+  });
+}
+
+if (closeAddModalBtn && addModal) closeAddModalBtn.addEventListener("click", () => addModal.classList.remove("open"));
+if (cancelAddBtn && addModal) cancelAddBtn.addEventListener("click", () => addModal.classList.remove("open"));
+
+if (confirmAddBtn) {
+  confirmAddBtn.addEventListener("click", async () => {
+    const email = addEmailInput ? addEmailInput.value.trim() : "";
+    const alias = addAliasInput ? addAliasInput.value.trim() : "";
+    const refresh_token = addRefreshTokenInput ? addRefreshTokenInput.value.trim() : "";
+
+    if (!email || !refresh_token) {
+      showToast("Email and refresh token are required", true);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, alias, refresh_token })
+      });
+      const json = await res.json();
+      if (json.success) {
+        showToast(`Added account ${json.data.email}`);
+        addModal.classList.remove("open");
+        await fetchStatus();
+      } else {
+        showToast(json.error || "Failed adding account", true);
+      }
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+}
+
+if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", fetchStatus);
+
+// Start Polling
+fetchStatus();
+pollTimer = setInterval(fetchStatus, 3000);
+
+// Load OAuth configuration dynamically
+async function loadOAuthConfig() {
+  try {
+    const res = await fetch("/api/oauth-config");
+    const json = await res.json();
+    if (json.success) {
+      const cidEl = document.getElementById("snipClientId");
+      const csecEl = document.getElementById("snipClientSecret");
+      const scopeEl = document.getElementById("snipScopes");
+      if (cidEl) cidEl.textContent = json.client_id;
+      if (csecEl) csecEl.textContent = json.client_secret;
+      if (scopeEl) scopeEl.textContent = json.scopes;
+    }
+  } catch (err) {
+    console.error("Failed loading OAuth config:", err);
+  }
+}
+loadOAuthConfig();
+
+  </script>
+</body>
+</html>
