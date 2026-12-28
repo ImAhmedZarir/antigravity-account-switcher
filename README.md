@@ -77,7 +77,13 @@ No installation or Python environment required:
 
 1. Download or locate `AntigravityAccountSwitcher.exe` in the project root or release package.
 2. Double-click `AntigravityAccountSwitcher.exe` (or run `run_desktop.bat`).
-3. The application opens in a dedicated native borderless window with hardware-accelerated rendering and custom app icons.
+3. The application opens in a dedicated window with the app icon.
+
+> **About the prebuilt executable:** `AntigravityAccountSwitcher.exe` is committed to this repository for convenience. A binary in a repo asks you to trust that it was built from the source next to it, and you cannot verify that by looking at it. For a tool that handles account tokens, building it yourself from source (see "Building from Source") is the safer option. If you do use the committed binary, record its SHA-256 before running it so you can tell if the file changes later:
+>
+> ```powershell
+> Get-FileHash .\AntigravityAccountSwitcher.exe -Algorithm SHA256
+> ```
 
 ### 2. Local Web Dashboard
 
@@ -149,7 +155,7 @@ The local HTTP server exposes a JSON REST API on port `52888`:
 
 ## Building from Source
 
-To compile the standalone Windows executable with embedded custom icons:
+The runtime uses only the Python standard library; PyInstaller is needed only to build the executable. The icon files used by the build are committed under `static/`, so there is no asset-generation step.
 
 1. Clone the repository:
    ```bash
@@ -157,21 +163,16 @@ To compile the standalone Windows executable with embedded custom icons:
    cd antigravity-account-switcher
    ```
 
-2. Install build requirements:
+2. Install the build requirement:
    ```bash
-   pip install pyinstaller pillow
+   pip install pyinstaller
    ```
 
-3. Generate high-resolution icon mipmaps:
-   ```bash
-   python generate_assets.py
-   ```
-
-4. Compile the single-file executable:
+3. Compile the single-file executable:
    ```bash
    python build_exe.py
    ```
-   The binary is generated at `dist/AntigravityAccountSwitcher.exe` with GUI Subsystem 2 (zero console popups).
+   The binary is written to `dist/AntigravityAccountSwitcher.exe` (and copied to the repository root). It is a windowed build, so no console window opens when it runs.
 
 ---
 
