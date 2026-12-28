@@ -108,7 +108,7 @@ python cli.py rotate
 
 ## How to Obtain Google OAuth Refresh Tokens
 
-The application features an interactive in-app guide accessible via the **Token Guide** button. Three distinct workflows are supported:
+The application has an in-app guide behind the **Token Guide** button. Two workflows are supported:
 
 ### Method 1: 1-Click Active Session Capture (Recommended)
 
@@ -117,34 +117,16 @@ The application features an interactive in-app guide accessible via the **Token 
 3. Provide an optional alias (e.g., *Personal*, *Work*).
 4. Click **Save Profile**. The switcher captures the active session, OAuth token, email, and avatar for 1-click switching anytime without browser re-authentications.
 
-### Method 2: Google OAuth 2.0 Playground
+### Method 2: Your own OAuth client (Google Cloud Console)
 
-1. Navigate to the [Google OAuth 2.0 Playground](https://developers.google.com/oauthplayground).
-2. Click the **Configuration Gear** in the top-right corner.
-3. Check the box **Use your own OAuth credentials**.
-4. Copy Antigravity's OAuth Client ID and Secret directly from the in-app **Token Guide** modal (where they are dynamically populated with 1-click copy buttons), or display them in your terminal via:
-   ```bash
-   python cli.py show-client
-   ```
-5. Enter the Client ID and Secret into the Playground configuration.
-6. In **Step 1 Select & authorize APIs**, scroll to *Input your own scopes* and enter:
-   ```
-   https://www.googleapis.com/auth/cloud-platform openid email profile
-   ```
-7. Click **Authorize APIs** and complete Google sign-in.
-8. In **Step 2**, click **Exchange authorization code for tokens**.
-9. Copy the generated `refresh_token` (begins with `1//...`) and paste it into the **Add Account** modal.
+If you want to authorize an account through the OAuth flow yourself, use an OAuth client that belongs to you:
 
-### Method 3: Google Cloud CLI (`gcloud`)
+1. In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project (or pick one you own) and create an OAuth 2.0 client ID.
+2. Keep the client secret private. Never copy a client ID or secret out of another application, never share yours, and never commit either to a repository.
+3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in your environment from that client; the switcher reads them from there when it refreshes tokens.
+4. Authorize your own account with that client, then paste the resulting refresh token into the **Add Account** dialog.
 
-For developers with the Google Cloud SDK configured:
-```bash
-gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,openid,email,profile
-```
-Extract the generated `refresh_token` from:
-```
-%APPDATA%\gcloud\application_default_credentials.json
-```
+Only add accounts that belong to you, and use them within Google's Terms of Service. If a client secret of yours is ever exposed, reset it in the Cloud Console.
 
 ---
 
