@@ -50,14 +50,10 @@ This project is maintained by Ahmed Ishtiaque Zarir (https://ahmedishtiaquezarir
    git checkout -b feature/your-feature-name
    ```
 2. Make your changes adhering to PEP 8 standards and the guidelines above.
-3. Verify that the web server and PE binary pass tests without errors:
-   ```bash
-   python test_web_server.py
-   python test_exe_integrity.py
-   ```
+3. Verify your change manually: start the web dashboard (`python web_server.py`) and the CLI (`python cli.py status`) and confirm both work. There is no automated test suite yet; if you add one, document how to run it here.
 4. Commit your changes with descriptive commit messages:
    ```bash
-   git commit -m "feat: enhance auto-rotator interval precision"
+   git commit -m "fix: handle missing credential entry on switch"
    ```
 5. Push to your branch and open a Pull Request.
 
