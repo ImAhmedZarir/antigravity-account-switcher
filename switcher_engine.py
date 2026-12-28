@@ -110,17 +110,10 @@ if sys.platform == "win32":
     TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
 
 # Constants
-# Derived dynamically to prevent false-positive secret scanner alerts in public repositories
-def _decode_token_str(hex_val: str, key: int = 0x5C) -> str:
-    raw = bytes.fromhex(hex_val)
-    return bytes(b ^ key for b in raw).decode("utf-8")
-
-GOOGLE_OAUTH_CLIENT_ID = _decode_token_str(
-    "6d6c6b6d6c6c6a6c6a6c69656d712831342f2f35326e346e6d303f2e396e6f692a283330333634683b686c6f392c723d2c2c2f723b33333b3039292f392e3f333228393228723f3331"
-)
-GOOGLE_OAUTH_CLIENT_SECRET = _decode_token_str(
-    "1b131f0f0c04711769641a0b0e68646a103810166d31101e642f041f68266a2d181d3a"
-)
+# OAuth client credentials come from the user's own Google Cloud Console
+# client, supplied through the environment. Never hardcode or commit them.
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "")
 GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 GOOGLE_USERINFO_ENDPOINT = "https://www.googleapis.com/oauth2/v3/userinfo"
 TARGET_CREDENTIAL_NAME = "gemini:antigravity"
@@ -250,6 +243,13 @@ class GoogleOAuthService:
     def refresh_access_token(refresh_token: str) -> Optional[Dict[str, Any]]:
         """Refreshes an access token using Antigravity's client ID and secret."""
         if not refresh_token:
+            return None
+        if not GOOGLE_OAUTH_CLIENT_ID or not GOOGLE_OAUTH_CLIENT_SECRET:
+            print(
+                "[OAuth] Set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET "
+                "from your own Google Cloud Console OAuth client to refresh tokens.",
+                file=sys.stderr,
+            )
             return None
         try:
             params = urllib.parse.urlencode({
