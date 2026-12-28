@@ -21,18 +21,18 @@ html_template = f"""<!DOCTYPE html>
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>Antigravity Account Switcher</title>
-  <meta name="description" content="Windows utility for switching between your own Google accounts in the Google Antigravity desktop app.">
-  <meta name="keywords" content="Antigravity, Google Antigravity, Antigravity account switcher, Google account switcher, Antigravity desktop app, Antigravity 2.0, Google account manager">
+  <meta name="description" content="Open-source Google Account Switcher and automated quota rotator for Google Antigravity Desktop App (Antigravity.exe / Antigravity 2.0). Bypasses HTTP 429 rate limits with zero-downtime Win32 restarts, OLED Solid Glass UI, and standalone Windows executable.">
+  <meta name="keywords" content="Antigravity, Google Antigravity, Antigravity account switcher, Google account switcher, Antigravity rate limit bypass, Antigravity HTTP 429, Antigravity desktop app, Antigravity 2.0, jetski standalone, Google Gemini account manager, AI model quota rotator">
   <meta name="author" content="Ahmed Ishtiaque Zarir">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Antigravity Account Switcher - Google Desktop App Manager">
-  <meta property="og:description" content="Switch between your own Google accounts in the Google Antigravity desktop app.">
+  <meta property="og:description" content="Switch Google accounts and auto-rotate tokens to bypass hourly rate limits in Google Antigravity Desktop App. Built with Pitch Black OLED Solid Glass design.">
   <meta property="og:url" content="https://github.com/ImAhmedZarir/antigravity-account-switcher">
   <meta property="og:image" content="https://raw.githubusercontent.com/ImAhmedZarir/antigravity-account-switcher/main/static/icon-512.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Antigravity Account Switcher - Desktop Suite">
-  <meta name="twitter:description" content="Switch between your own Google accounts in the Google Antigravity desktop app.">
+  <meta name="twitter:description" content="Switch Google accounts and auto-rotate tokens to bypass hourly rate limits in Google Antigravity Desktop App.">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/ImAhmedZarir/antigravity-account-switcher/main/static/icon-512.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="shortcut icon" href="/favicon.ico">
@@ -151,16 +151,16 @@ html_template = f"""<!DOCTYPE html>
         <div class="card-header">
           <div class="card-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            Background Monitor
+            Auto-Rotator Engine
           </div>
           <span class="tag tag-mono">Background Daemon</span>
         </div>
         <p class="panel-desc">
-          Optional background monitor. When enabled, it watches Antigravity logs; if the active account cannot continue, it marks that account with a 5-hour cooldown and switches to another of your saved accounts.
+          When Antigravity hits Google model rate limits (HTTP 429 or quota depletion), the daemon automatically puts the account on a 5-hour cooldown and seamlessly swaps Antigravity to the next available account.
         </p>
 
         <div class="control-group">
-          <label for="pollIntervalInput">Log Check Interval:</label>
+          <label for="pollIntervalInput">Log & Quota Check Interval:</label>
           <select id="pollIntervalInput" class="glass-select w-full">
             <option value="15" selected>15 seconds (Standard Recommended)</option>
             <option value="30">30 seconds (Balanced)</option>
@@ -201,7 +201,7 @@ html_template = f"""<!DOCTYPE html>
       </div>
       <div class="footer-right">
         <span>Engineered by</span>
-        <a href="https://www.ahmedzarir.dev/" target="_blank" rel="noopener noreferrer" class="dev-link">
+        <a href="https://ahmedishtiaquezarir.pro.bd/" target="_blank" rel="noopener noreferrer" class="dev-link">
           Ahmed Ishtiaque Zarir
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
         </a>
@@ -221,7 +221,8 @@ html_template = f"""<!DOCTYPE html>
       <div class="modal-body">
         <div class="guide-tabs">
           <button class="guide-tab-btn active" data-tab="tab-capture">1. Session Capture (Easiest)</button>
-          <button class="guide-tab-btn" data-tab="tab-own-client">2. Your Own OAuth Client</button>
+          <button class="guide-tab-btn" data-tab="tab-playground">2. OAuth Playground</button>
+          <button class="guide-tab-btn" data-tab="tab-gcloud">3. Google Cloud CLI</button>
         </div>
 
         <!-- Tab 1: Session Capture -->
@@ -231,24 +232,65 @@ html_template = f"""<!DOCTYPE html>
             <ol>
               <li>Open the <strong>Antigravity Desktop App</strong> and log in to your Google Account.</li>
               <li>Once signed in, click the <strong>"Capture Active"</strong> button in this switcher.</li>
-              <li>Enter a memorable alias (e.g., <em>Personal</em>, <em>Work</em>, <em>Work</em>).</li>
+              <li>Enter a memorable alias (e.g., <em>Personal</em>, <em>Work</em>, <em>Quota Backup</em>).</li>
               <li>Click <strong>Save Account Profile</strong>.</li>
               <li>Antigravity Switcher instantly captures the active token, email, and avatar for 1-click switching anytime!</li>
             </ol>
           </div>
         </div>
 
-        <!-- Tab 2: Your own OAuth client -->
-        <div class="tab-pane" id="tab-own-client">
+        <!-- Tab 2: OAuth Playground -->
+        <div class="tab-pane" id="tab-playground">
           <div class="guide-steps">
-            <p>Authorize an account with an OAuth client that belongs to you:</p>
+            <p>Generate a persistent offline refresh token directly via Google:</p>
             <ol>
-              <li>In the <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" style="color: #FFFFFF; text-decoration: underline;">Google Cloud Console</a>, create a project (or pick one you own) and create an OAuth 2.0 client ID.</li>
-              <li>Keep the client secret private. Never copy a client ID or secret out of another application, and never share or commit yours.</li>
-              <li>Set <code>GOOGLE_OAUTH_CLIENT_ID</code> and <code>GOOGLE_OAUTH_CLIENT_SECRET</code> in your environment from that client.</li>
-              <li>Authorize your own account with that client, then paste the resulting refresh token into the <strong>Add Account</strong> form.</li>
+              <li>Go to <a href="https://developers.google.com/oauthplayground" target="_blank" rel="noopener noreferrer" style="color: #FFFFFF; text-decoration: underline;">Google OAuth 2.0 Playground</a>.</li>
+              <li>Click the <strong>Configuration Gear</strong> in the top-right corner.</li>
+              <li>Check <strong>"Use your own OAuth credentials"</strong>.</li>
+              <li>Paste Antigravity's OAuth Client ID:
+                <div class="code-snippet-box">
+                  <code id="snipClientId">Loading Client ID...</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipClientId')">Copy</button>
+                </div>
+              </li>
+              <li>Paste Antigravity's OAuth Client Secret:
+                <div class="code-snippet-box">
+                  <code id="snipClientSecret">Loading Client Secret...</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipClientSecret')">Copy</button>
+                </div>
+              </li>
+              <li>Under <strong>Step 1 Select & authorize APIs</strong>, scroll down to <em>Input your own scopes</em> and paste:
+                <div class="code-snippet-box">
+                  <code id="snipScopes">https://www.googleapis.com/auth/cloud-platform openid email profile</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipScopes')">Copy</button>
+                </div>
+              </li>
+              <li>Click <strong>Authorize APIs</strong> and complete Google sign-in.</li>
+              <li>Under <strong>Step 2</strong>, click <strong>Exchange authorization code for tokens</strong>.</li>
+              <li>Copy the <code>refresh_token</code> value (starts with <code>1//...</code>) and paste it into the <strong>Add Account</strong> form.</li>
             </ol>
-            <p>Only add accounts that belong to you, and use them within Google's Terms of Service.</p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Google Cloud CLI -->
+        <div class="tab-pane" id="tab-gcloud">
+          <div class="guide-steps">
+            <p>For terminal and developer power users using the Google Cloud SDK:</p>
+            <ol>
+              <li>Run the login command with cloud-platform scopes:
+                <div class="code-snippet-box">
+                  <code id="snipGcloud">gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,openid,email,profile</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipGcloud')">Copy</button>
+                </div>
+              </li>
+              <li>After completing sign-in in your browser, open the generated credentials file:
+                <div class="code-snippet-box">
+                  <code id="snipGcloudPath">%APPDATA%\\gcloud\\application_default_credentials.json</code>
+                  <button class="copy-mini-btn" onclick="copyText('snipGcloudPath')">Copy</button>
+                </div>
+              </li>
+              <li>Copy the <code>refresh_token</code> property and paste it into <strong>Add Account</strong>.</li>
+            </ol>
           </div>
         </div>
       </div>
@@ -274,7 +316,7 @@ html_template = f"""<!DOCTYPE html>
         <label style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);" for="captureAliasInput">
           Profile Alias (Optional):
         </label>
-        <input type="text" id="captureAliasInput" class="input-field" placeholder="e.g. Work, Personal">
+        <input type="text" id="captureAliasInput" class="input-field" placeholder="e.g. Work, Personal, Quota Tier">
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" id="cancelCaptureBtn">Cancel</button>

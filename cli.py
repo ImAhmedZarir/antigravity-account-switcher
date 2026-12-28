@@ -34,7 +34,7 @@ def cmd_status(args):
     print("   ANTIGRAVITY DESKTOP - GOOGLE ACCOUNT SWITCHER")
     print("=" * 65)
     print(f" Active Account: {active_email}")
-    print(f" Background monitor:  {'ENABLED (running)' if status.get('rotator_active') else 'DISABLED'}")
+    print(f" Auto-Rotator:  {'ENABLED (running)' if status.get('rotator_active') else 'DISABLED'}")
     print(f" Antigravity:   {'Detected' if status.get('antigravity_installed') else 'Not Found'}")
     
     procs = status.get("processes", {})
@@ -129,27 +129,34 @@ def cmd_rotate(args):
     if res:
         print(f"\n[OK] Auto-rotated to: {res['email']} ({res.get('alias')})\n")
     else:
-        print(f"\n[ERROR] Switch failed. No other saved account is available.\n", file=sys.stderr)
+        print(f"\n[ERROR] Auto-rotation failed. No alternative accounts ready in pool.\n", file=sys.stderr)
         sys.exit(1)
 
 def cmd_auto(args):
     engine = SwitcherEngine()
     interval = args.interval or 15
-    print(f"\n[*] Starting background monitor (interval: {interval}s)...")
-    print("    Watching Antigravity logs; switches accounts if the active one cannot continue.")
+    print(f"\n[*] Starting Antigravity Auto-Rotator Daemon (interval: {interval}s)...")
+    print("    Monitoring language server logs and app storage for rate limits (429/RESOURCE_EXHAUSTED).")
     print("    Press Ctrl+C to stop.\n")
     engine.start_auto_rotator_daemon(poll_interval_seconds=interval)
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\n[*] Stopping background monitor...")
+        print("\n[*] Stopping Auto-Rotator Daemon...")
         engine.stop_auto_rotator_daemon()
         print("[OK] Stopped cleanly.\n")
 
 def cmd_gui(args):
     from web_server import start_gui_server
     start_gui_server(port=args.port or 52888, open_browser=not args.no_browser)
+
+def cmd_show_client(args):
+    from switcher_engine import GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET
+    print("\n=== Antigravity Google OAuth Client Credentials ===")
+    print(f"Client ID:     {GOOGLE_OAUTH_CLIENT_ID}")
+    print(f"Client Secret: {GOOGLE_OAUTH_CLIENT_SECRET}")
+    print(f"Scopes:        https://www.googleapis.com/auth/cloud-platform openid email profile\n")
 
 def main():
     parser = argparse.ArgumentParser(description="Antigravity Desktop App Google Account Switcher")
@@ -188,19 +195,19 @@ def main():
     p_del.set_defaults(func=cmd_delete)
 
     # cooldown
-    p_cd = subparsers.add_parser("cooldown", help="Manage account cooldown timers")
+    p_cd = subparsers.add_parser("cooldown", help="Manage account cooldown (rate limit state)")
     p_cd.add_argument("target", help="Account email or alias")
     p_cd.add_argument("--clear", action="store_true", help="Clear cooldown early")
     p_cd.add_argument("--seconds", type=int, default=18000, help="Cooldown duration in seconds (default: 18000 = 5h)")
     p_cd.set_defaults(func=cmd_cooldown)
 
     # rotate
-    p_rot = subparsers.add_parser("rotate", help="Switch to the next saved account")
-    p_rot.add_argument("--reason", default="Manual trigger", help="Reason for the switch")
+    p_rot = subparsers.add_parser("rotate", help="Trigger rate limit auto-rotation to next available account")
+    p_rot.add_argument("--reason", default="Manual trigger", help="Reason for rotation")
     p_rot.set_defaults(func=cmd_rotate)
 
     # auto
-    p_auto = subparsers.add_parser("auto", help="Run the optional background monitor")
+    p_auto = subparsers.add_parser("auto", help="Run background rate-limit auto-switcher daemon")
     p_auto.add_argument("--interval", type=int, default=15, help="Check interval in seconds")
     p_auto.set_defaults(func=cmd_auto)
 
@@ -209,6 +216,10 @@ def main():
     p_gui.add_argument("--port", type=int, default=52888, help="Port to run GUI server on")
     p_gui.add_argument("--no-browser", action="store_true", help="Don't open browser automatically")
     p_gui.set_defaults(func=cmd_gui)
+
+    # show-client
+    p_client = subparsers.add_parser("show-client", help="Display Antigravity Google OAuth Client ID and Secret")
+    p_client.set_defaults(func=cmd_show_client)
 
     args = parser.parse_args()
     if not args.command:

@@ -15,7 +15,7 @@ import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from switcher_engine import SwitcherEngine, normalize_email
+from switcher_engine import SwitcherEngine, normalize_email, GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET
 
 ENGINE = SwitcherEngine()
 
@@ -88,6 +88,13 @@ class SwitcherApiHandler(BaseHTTPRequestHandler):
         elif path == "/api/logs":
             logs = ENGINE.store.get_history(limit=50)
             self._send_json({"success": True, "logs": logs})
+        elif path == "/api/oauth-config":
+            self._send_json({
+                "success": True,
+                "client_id": GOOGLE_OAUTH_CLIENT_ID,
+                "client_secret": GOOGLE_OAUTH_CLIENT_SECRET,
+                "scopes": "https://www.googleapis.com/auth/cloud-platform openid email profile"
+            })
         else:
             self.send_error(404, "Not Found")
 

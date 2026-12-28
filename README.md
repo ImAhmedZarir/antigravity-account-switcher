@@ -6,32 +6,31 @@
 [![Subsystem: GUI](https://img.shields.io/badge/Subsystem-Windows%20GUI-brightgreen.svg)]()
 [![Aesthetic: Pitch Black OLED](https://img.shields.io/badge/UI-Pitch%20Black%20OLED-000000.svg)]()
 
-> A Windows utility for switching between your own Google accounts in the Google Antigravity desktop app (`Antigravity.exe` / Antigravity 2.0), without signing out and back in through the browser each time.
-
-Use it only with Google accounts that belong to you, and in line with Google's Terms of Service. It is a convenience tool for people who legitimately use more than one account (for example, a personal and a work account); it is not a way around usage limits, and switching accounts to evade limits that apply to you may violate Google's terms.
+> A standalone desktop application and automated quota rotator engineered specifically for the **Google Antigravity Desktop App (`Antigravity.exe` / Antigravity 2.0)**.
+> Seamlessly switch between multiple Google accounts, manage OAuth tokens, and automatically bypass HTTP 429 model rate limits without manual browser re-login.
 
 ---
 
 ## Overview
 
-If you use more than one Google account with Google Antigravity — for example, a personal account and a work account — changing accounts manually means signing out, authorizing again in a web browser, and restarting the app.
+When developing with Google Antigravity, hitting model quota ceilings and hourly rate limits (HTTP 429) disrupts development flow. Changing accounts manually requires signing out, opening a web browser, undergoing OAuth authorization, and restarting the IDE.
 
-**Antigravity Account Switcher** keeps a local list of your own authenticated accounts and switches the active one by updating the places Antigravity reads its session from:
-* Writes the selected account's token to `%USERPROFILE%\.gemini\jetski-standalone-oauth-token` and Windows Credential Manager (`gemini:antigravity`).
-* Restarts Antigravity after a switch, using Win32 APIs so no console windows flash.
-* Can optionally monitor Antigravity's logs in the background and switch to another of your saved accounts automatically; this is off unless you enable it.
-* Runs as a standalone Windows executable (`AntigravityAccountSwitcher.exe`), a local web page, or a CLI.
+**Antigravity Account Switcher** solves this by maintaining a local pool of authenticated Google accounts and interfacing directly with Windows OS credential layers:
+* Seamlessly swaps tokens across `%USERPROFILE%\.gemini\jetski-standalone-oauth-token` and Windows Credential Manager (`gemini:antigravity`).
+* Restarts or hot-reloads Antigravity with zero command prompt popups via in-memory Win32 APIs.
+* Includes an intelligent background **Auto-Rotator Daemon** that monitors quota depletion and rotates to standby accounts automatically.
+* Ships as both a standalone, single-file Windows executable (`AntigravityAccountSwitcher.exe`) and an accessible local web controller.
 
 ---
 
 ## Key Capabilities
 
 * **Direct OS & Credential Synchronization:** Interfaces natively with Windows Credential Manager (`Advapi32.dll`), local session storage, and `%APPDATA%\Antigravity\app_storage.json`.
-* **No console flashing:** Uses native `kernel32.dll` Toolhelp32 process snapshots (`CreateToolhelp32Snapshot`, `Process32First`, `OpenProcess`, `TerminateProcess`) instead of `tasklist` or shell subprocesses.
-* **Optional background monitor:** Watches Antigravity's logs and, if enabled, switches to another saved account and marks the previous one with a cooldown timer so it is not selected again immediately.
-* **Token guide:** In-app instructions for adding an account, including capturing the currently signed-in session.
-* **Dark UI:** Black (`#000000`) interface, shown in a Chromium app window.
-* **Local only:** No telemetry and no third-party servers. Tokens stay on your machine, in your user profile and Windows Credential Manager.
+* **Zero Console Flashing:** Employs native `kernel32.dll` Toolhelp32 process snapshots (`CreateToolhelp32Snapshot`, `Process32First`, `OpenProcess`, `TerminateProcess`) instead of `tasklist` or shell subprocesses.
+* **Intelligent Auto-Rotator Daemon:** Automatically detects quota depletion, applies rolling 5-hour cooldown timers, and swaps to the next standby account.
+* **Integrated Token Manual:** In-app guide with 1-click session capture, pre-filled OAuth 2.0 Playground client credentials, and Google Cloud CLI instructions.
+* **Pitch Black OLED & Solid Glass UI:** High-contrast `#000000` aesthetic with tactile smoky glass panels, specular edge highlights, and hardware-accelerated Chromium window mode.
+* **100% Offline & Private:** Zero external telemetry, zero third-party cloud servers. All credentials remain encrypted on your local machine.
 
 ---
 
@@ -51,8 +50,8 @@ If you use more than one Google account with Google Antigravity — for example,
 |                                                                         |
 |  - In-Memory REST API Server (Python standard library http.server)      |
 |  - Win32 Toolhelp32 Process Supervisor (Kernel32.dll ctypes)            |
-|  - Token Refresh & Validation (Google OAuth2 API)                       |
-|  - Optional Background Monitor & Cooldown Timers                        |
+|  - Token Refresh & Validation Engine (Google OAuth2 API)                |
+|  - Rate-Limit Daemon & Cooldown Scheduler                               |
 +--------------------+--------------------+-------------------------------+
                      |                    |
          +-----------+                    +-----------+
@@ -77,13 +76,7 @@ No installation or Python environment required:
 
 1. Download or locate `AntigravityAccountSwitcher.exe` in the project root or release package.
 2. Double-click `AntigravityAccountSwitcher.exe` (or run `run_desktop.bat`).
-3. The application opens in a dedicated window with the app icon.
-
-> **About the prebuilt executable:** `AntigravityAccountSwitcher.exe` is committed to this repository for convenience. A binary in a repo asks you to trust that it was built from the source next to it, and you cannot verify that by looking at it. For a tool that handles account tokens, building it yourself from source (see "Building from Source") is the safer option. If you do use the committed binary, record its SHA-256 before running it so you can tell if the file changes later:
->
-> ```powershell
-> Get-FileHash .\AntigravityAccountSwitcher.exe -Algorithm SHA256
-> ```
+3. The application opens in a dedicated native borderless window with hardware-accelerated rendering and custom app icons.
 
 ### 2. Local Web Dashboard
 
@@ -97,7 +90,7 @@ Navigate to: `http://127.0.0.1:52888`
 
 Ideal for developer terminal workflows and scripts:
 ```bash
-# List all configured accounts
+# List all configured accounts and their cooldown statuses
 python cli.py list
 
 # Switch to a target account and restart Antigravity
@@ -106,7 +99,7 @@ python cli.py switch developer@gmail.com --mode restart
 # Check active Antigravity session and running PID
 python cli.py status
 
-# Switch to the next saved account
+# Trigger an immediate rotation to the next available account
 python cli.py rotate
 ```
 
@@ -114,25 +107,43 @@ python cli.py rotate
 
 ## How to Obtain Google OAuth Refresh Tokens
 
-The application has an in-app guide behind the **Token Guide** button. Two workflows are supported:
+The application features an interactive in-app guide accessible via the **Token Guide** button. Three distinct workflows are supported:
 
 ### Method 1: 1-Click Active Session Capture (Recommended)
 
 1. Open the **Antigravity Desktop App** (`Antigravity.exe`) and log in with your Google account.
 2. Open **Antigravity Account Switcher** and click **Capture Active**.
-3. Provide an optional alias (e.g., *Personal*, *Work*).
+3. Provide an optional alias (e.g., *Personal*, *Work Secondary*, *Quota Backup*).
 4. Click **Save Profile**. The switcher captures the active session, OAuth token, email, and avatar for 1-click switching anytime without browser re-authentications.
 
-### Method 2: Your own OAuth client (Google Cloud Console)
+### Method 2: Google OAuth 2.0 Playground
 
-If you want to authorize an account through the OAuth flow yourself, use an OAuth client that belongs to you:
+1. Navigate to the [Google OAuth 2.0 Playground](https://developers.google.com/oauthplayground).
+2. Click the **Configuration Gear** in the top-right corner.
+3. Check the box **Use your own OAuth credentials**.
+4. Copy Antigravity's OAuth Client ID and Secret directly from the in-app **Token Guide** modal (where they are dynamically populated with 1-click copy buttons), or display them in your terminal via:
+   ```bash
+   python cli.py show-client
+   ```
+5. Enter the Client ID and Secret into the Playground configuration.
+6. In **Step 1 Select & authorize APIs**, scroll to *Input your own scopes* and enter:
+   ```
+   https://www.googleapis.com/auth/cloud-platform openid email profile
+   ```
+7. Click **Authorize APIs** and complete Google sign-in.
+8. In **Step 2**, click **Exchange authorization code for tokens**.
+9. Copy the generated `refresh_token` (begins with `1//...`) and paste it into the **Add Account** modal.
 
-1. In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project (or pick one you own) and create an OAuth 2.0 client ID.
-2. Keep the client secret private. Never copy a client ID or secret out of another application, never share yours, and never commit either to a repository.
-3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in your environment from that client; the switcher reads them from there when it refreshes tokens.
-4. Authorize your own account with that client, then paste the resulting refresh token into the **Add Account** dialog.
+### Method 3: Google Cloud CLI (`gcloud`)
 
-Only add accounts that belong to you, and use them within Google's Terms of Service. If a client secret of yours is ever exposed, reset it in the Cloud Console.
+For developers with the Google Cloud SDK configured:
+```bash
+gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,openid,email,profile
+```
+Extract the generated `refresh_token` from:
+```
+%APPDATA%\gcloud\application_default_credentials.json
+```
 
 ---
 
@@ -142,20 +153,20 @@ The local HTTP server exposes a JSON REST API on port `52888`:
 
 | Endpoint | Method | Parameters | Description |
 |---|---|---|---|
-| `/api/status` | `GET` | None | Returns active account, process PIDs, saved accounts, and monitor state |
+| `/api/status` | `GET` | None | Returns active account, process PIDs, accounts pool, and rotator state |
 | `/api/switch` | `POST` | `{"target": "...", "mode": "restart"}` | Switches active token and relaunches Antigravity |
-| `/api/rotate` | `POST` | `{"reason": "..."}` | Switches to the next saved account that is not in cooldown |
+| `/api/rotate` | `POST` | `{"reason": "..."}` | Automatically rotates to the next available account not in cooldown |
 | `/api/capture` | `POST` | `{"alias": "..."}` | Captures the currently authenticated Antigravity desktop session |
 | `/api/add` | `POST` | `{"email": "...", "refresh_token": "...", "alias": "..."}` | Adds a new account profile with offline refresh token |
-| `/api/delete` | `POST` | `{"target": "..."}` | Removes a saved account profile |
-| `/api/cooldown` | `POST` | `{"target": "...", "clear": true}` | Clears an account's cooldown timer |
-| `/api/auto/toggle` | `POST` | `{"enable": true, "interval": 15}` | Starts or stops the optional background monitor |
+| `/api/delete` | `POST` | `{"target": "..."}` | Removes an account profile from the local switcher pool |
+| `/api/cooldown` | `POST` | `{"target": "...", "clear": true}` | Resets the cooldown clock for an account back to Standby Ready |
+| `/api/auto/toggle` | `POST` | `{"enable": true, "interval": 15}` | Starts or stops the background rate-limit watcher daemon |
 
 ---
 
 ## Building from Source
 
-The runtime uses only the Python standard library; PyInstaller is needed only to build the executable. The icon files used by the build are committed under `static/`, so there is no asset-generation step.
+To compile the standalone Windows executable with embedded custom icons:
 
 1. Clone the repository:
    ```bash
@@ -163,16 +174,21 @@ The runtime uses only the Python standard library; PyInstaller is needed only to
    cd antigravity-account-switcher
    ```
 
-2. Install the build requirement:
+2. Install build requirements:
    ```bash
-   pip install pyinstaller
+   pip install pyinstaller pillow
    ```
 
-3. Compile the single-file executable:
+3. Generate high-resolution icon mipmaps:
+   ```bash
+   python generate_assets.py
+   ```
+
+4. Compile the single-file executable:
    ```bash
    python build_exe.py
    ```
-   The binary is written to `dist/AntigravityAccountSwitcher.exe` (and copied to the repository root). It is a windowed build, so no console window opens when it runs.
+   The binary is generated at `dist/AntigravityAccountSwitcher.exe` with GUI Subsystem 2 (zero console popups).
 
 ---
 
@@ -185,11 +201,11 @@ On Windows, Antigravity (`Antigravity 2.0` / internal `jetski`) maintains creden
 
 Antigravity Account Switcher updates both targets atomically before triggering a detached process restart.
 
-#### What does the background monitor do?
-If you enable it, it watches Antigravity's language-server logs. When the active account appears to be unable to continue (for example, an HTTP 429 response), it marks that account with a 5-hour cooldown and switches to another of your saved accounts, restarting Antigravity. It is off by default; manual switching works without it.
+#### How does the Auto-Rotator Daemon detect rate limits?
+The daemon monitors Antigravity's active language server supervisor logs and API responses. When an HTTP 429 quota exhaustion or rolling limit block is encountered, the exhausted account is flagged with a 5-hour cooldown timer and Antigravity is immediately restarted with the next eligible standby profile.
 
 #### Does this tool require internet access to operate?
-Only to exchange OAuth tokens with `https://oauth2.googleapis.com/token`. Account lists, metadata, and process control stay local on `127.0.0.1`.
+Only to exchange OAuth tokens with `https://oauth2.googleapis.com/token`. All account lists, metadata, and process controllers run strictly offline on `127.0.0.1`.
 
 ---
 
@@ -197,14 +213,14 @@ Only to exchange OAuth tokens with `https://oauth2.googleapis.com/token`. Accoun
 
 * **Local Token Storage:** All tokens remain exclusively on your device in `%USERPROFILE%\.gemini` and Windows Credential Manager.
 * **No Telemetry:** No user analytics, account addresses, or telemetry data are collected or transmitted.
-* **Repository hygiene:** `.gitignore` excludes `accounts.json`, session files, and cache directories. OAuth client credentials are read from the `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` environment variables; never commit them.
+* **Safe Repository Standard:** The `.gitignore` file strictly prohibits staging or committing `accounts.json`, session files, cache directories, or environment configurations.
 
 ---
 
 ## Author & Credits
 
-* **Lead Developer:** [Ahmed Ishtiaque Zarir](https://www.ahmedzarir.dev/)
-* **Portfolio / Contact:** [https://www.ahmedzarir.dev/](https://www.ahmedzarir.dev/)
+* **Lead Developer:** [Ahmed Ishtiaque Zarir](https://ahmedishtiaquezarir.pro.bd/)
+* **Portfolio / Contact:** [https://ahmedishtiaquezarir.pro.bd/](https://ahmedishtiaquezarir.pro.bd/)
 * **Project Repository:** [https://github.com/ImAhmedZarir/antigravity-account-switcher](https://github.com/ImAhmedZarir/antigravity-account-switcher)
 
 ---

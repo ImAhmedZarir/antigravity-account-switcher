@@ -457,3 +457,21 @@ if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", fetchStatus);
 fetchStatus();
 pollTimer = setInterval(fetchStatus, 3000);
 
+// Load OAuth configuration dynamically
+async function loadOAuthConfig() {
+  try {
+    const res = await fetch("/api/oauth-config");
+    const json = await res.json();
+    if (json.success) {
+      const cidEl = document.getElementById("snipClientId");
+      const csecEl = document.getElementById("snipClientSecret");
+      const scopeEl = document.getElementById("snipScopes");
+      if (cidEl) cidEl.textContent = json.client_id;
+      if (csecEl) csecEl.textContent = json.client_secret;
+      if (scopeEl) scopeEl.textContent = json.scopes;
+    }
+  } catch (err) {
+    console.error("Failed loading OAuth config:", err);
+  }
+}
+loadOAuthConfig();
