@@ -34,7 +34,7 @@ def cmd_status(args):
     print("   ANTIGRAVITY DESKTOP - GOOGLE ACCOUNT SWITCHER")
     print("=" * 65)
     print(f" Active Account: {active_email}")
-    print(f" Auto-Rotator:  {'ENABLED (running)' if status.get('rotator_active') else 'DISABLED'}")
+    print(f" Background monitor:  {'ENABLED (running)' if status.get('rotator_active') else 'DISABLED'}")
     print(f" Antigravity:   {'Detected' if status.get('antigravity_installed') else 'Not Found'}")
     
     procs = status.get("processes", {})
@@ -129,21 +129,21 @@ def cmd_rotate(args):
     if res:
         print(f"\n[OK] Auto-rotated to: {res['email']} ({res.get('alias')})\n")
     else:
-        print(f"\n[ERROR] Auto-rotation failed. No alternative accounts ready in pool.\n", file=sys.stderr)
+        print(f"\n[ERROR] Switch failed. No other saved account is available.\n", file=sys.stderr)
         sys.exit(1)
 
 def cmd_auto(args):
     engine = SwitcherEngine()
     interval = args.interval or 15
-    print(f"\n[*] Starting Antigravity Auto-Rotator Daemon (interval: {interval}s)...")
-    print("    Monitoring language server logs and app storage for rate limits (429/RESOURCE_EXHAUSTED).")
+    print(f"\n[*] Starting background monitor (interval: {interval}s)...")
+    print("    Watching Antigravity logs; switches accounts if the active one cannot continue.")
     print("    Press Ctrl+C to stop.\n")
     engine.start_auto_rotator_daemon(poll_interval_seconds=interval)
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\n[*] Stopping Auto-Rotator Daemon...")
+        print("\n[*] Stopping background monitor...")
         engine.stop_auto_rotator_daemon()
         print("[OK] Stopped cleanly.\n")
 
@@ -188,19 +188,19 @@ def main():
     p_del.set_defaults(func=cmd_delete)
 
     # cooldown
-    p_cd = subparsers.add_parser("cooldown", help="Manage account cooldown (rate limit state)")
+    p_cd = subparsers.add_parser("cooldown", help="Manage account cooldown timers")
     p_cd.add_argument("target", help="Account email or alias")
     p_cd.add_argument("--clear", action="store_true", help="Clear cooldown early")
     p_cd.add_argument("--seconds", type=int, default=18000, help="Cooldown duration in seconds (default: 18000 = 5h)")
     p_cd.set_defaults(func=cmd_cooldown)
 
     # rotate
-    p_rot = subparsers.add_parser("rotate", help="Trigger rate limit auto-rotation to next available account")
-    p_rot.add_argument("--reason", default="Manual trigger", help="Reason for rotation")
+    p_rot = subparsers.add_parser("rotate", help="Switch to the next saved account")
+    p_rot.add_argument("--reason", default="Manual trigger", help="Reason for the switch")
     p_rot.set_defaults(func=cmd_rotate)
 
     # auto
-    p_auto = subparsers.add_parser("auto", help="Run background rate-limit auto-switcher daemon")
+    p_auto = subparsers.add_parser("auto", help="Run the optional background monitor")
     p_auto.add_argument("--interval", type=int, default=15, help="Check interval in seconds")
     p_auto.set_defaults(func=cmd_auto)
 
