@@ -151,13 +151,6 @@ def cmd_gui(args):
     from web_server import start_gui_server
     start_gui_server(port=args.port or 52888, open_browser=not args.no_browser)
 
-def cmd_show_client(args):
-    from switcher_engine import GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET
-    print("\n=== Antigravity Google OAuth Client Credentials ===")
-    print(f"Client ID:     {GOOGLE_OAUTH_CLIENT_ID}")
-    print(f"Client Secret: {GOOGLE_OAUTH_CLIENT_SECRET}")
-    print(f"Scopes:        https://www.googleapis.com/auth/cloud-platform openid email profile\n")
-
 def main():
     parser = argparse.ArgumentParser(description="Antigravity Desktop App Google Account Switcher")
     subparsers = parser.add_subparsers(dest="command", help="Command to execute")
@@ -216,10 +209,6 @@ def main():
     p_gui.add_argument("--port", type=int, default=52888, help="Port to run GUI server on")
     p_gui.add_argument("--no-browser", action="store_true", help="Don't open browser automatically")
     p_gui.set_defaults(func=cmd_gui)
-
-    # show-client
-    p_client = subparsers.add_parser("show-client", help="Display Antigravity Google OAuth Client ID and Secret")
-    p_client.set_defaults(func=cmd_show_client)
 
     args = parser.parse_args()
     if not args.command:
